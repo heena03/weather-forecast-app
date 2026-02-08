@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Air Quality Index Dashboard</title>
+
+  <!-- SAFE CSS VARIABLE INJECTION -->
+  <style>
+    :root {
+      --aqi-color: {{ aqi_color|default:"#333" }};
+      --aqi-position: {{ aqi_position|default:0 }}%;
+    }
+  </style>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #eef6ff;
+      padding: 40px;
+    }
+
+    .container {
+      max-width: 750px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 14px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      text-align: center;
+    }
+
+    input, button {
+      padding: 10px;
+      border-radius: 6px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    .aqi-value {
+      font-size: 72px;
+      font-weight: bold;
+      color: var(--aqi-color);
+      margin-top: 15px;
+    }
+
+    .aqi-desc {
+      font-size: 20px;
+      color: var(--aqi-color);
+      margin-bottom: 10px;
+    }
+
+    .aqi-scale {
+      position: relative;
+      height: 18px;
+      border-radius: 10px;
+      background: linear-gradient(
+        to right,
+        #2ecc71 0%,
+        #f1c40f 20%,
+        #e67e22 40%,
+        #e74c3c 60%,
+        #8e44ad 80%,
+        #7e0023 100%
+      );
+      margin: 25px 0;
+    }
+
+    .aqi-marker {
+      position: absolute;
+      top: -6px;
+      left: var(--aqi-position);
+      width: 4px;
+      height: 30px;
+      background: black;
+    }
+
+    .aqi-labels {
+      font-size: 12px;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .pollutants {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 12px;
+      margin-top: 20px;
+    }
+
+    .pollutant {
+      background: #f7f7f7;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="container">
+    <h2>🌍 Air Quality Index</h2>
+
+    <form method="POST">
+      {% csrf_token %}
+      <input type="text" name="city" placeholder="Enter city" required>
+      <button type="submit">Check AQI</button>
+    </form>
+
+    {% if error %}
+      <p style="color:red;">{{ error }}</p>
+    {% endif %}
+
+    {% if air_index %}
+      <h3>{{ city|title }}</h3>
+
+      <!-- AQI VALUE -->
+      <div class="aqi-value">
+        {{ air_index }}
+      </div>
+
+      <!-- AQI DESCRIPTION -->
+      <p class="aqi-desc">
+        {{ desc }}
+      </p>
+
+      <!-- AQI SCALE -->
+      <div class="aqi-scale">
+        <div class="aqi-marker"></div>
+      </div>
+
+      <div class="aqi-labels">
+        Good | Moderate | Unhealthy | Very Unhealthy | Hazardous
+      </div>
+
+      <!-- POLLUTANTS -->
+      <h4>Pollutants (µg/m³)</h4>
+
+      <div class="pollutants">
+        {% for key, value in pollutants.items %}
+          <div class="pollutant">
+            <strong>{{ key|upper }}</strong><br>
+            {{ value }}
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+
+</body>
+</html>

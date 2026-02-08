@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>🤖 Smart Weather & Crop Bot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #74ebd5, #ACB6E5);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .chat-container {
+            width: 400px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        .header {
+            background: #007bff;
+            color: white;
+            padding: 15px;
+            font-size: 18px;
+            text-align: center;
+            font-weight: bold;
+        }
+        .chat-box {
+            height: 370px;
+            padding: 12px;
+            overflow-y: auto;
+            background: #f9f9f9;
+        }
+        .user, .bot {
+            margin: 8px 0;
+            padding: 10px;
+            border-radius: 10px;
+            line-height: 1.4;
+            white-space: pre-wrap;
+        }
+        .user {
+            background: #d1e7ff;
+            text-align: right;
+        }
+        .bot {
+            background: #e7ffe8;
+        }
+        .input-box {
+            display: flex;
+            border-top: 1px solid #ddd;
+        }
+        input {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            outline: none;
+        }
+        button {
+            border: none;
+            padding: 10px 15px;
+            cursor: pointer;
+            background: #007bff;
+            color: white;
+        }
+        .voice-btn {
+            background: #28a745;
+        }
+        .loader {
+            font-size: 13px;
+            color: #555;
+            padding: 6px 10px;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+<div class="chat-container">
+    <div class="header">🤖 Smart Weather & Crop Bot</div>
+    <div class="chat-box" id="chat-box"></div>
+    <div class="loader" id="loader">⏳ Thinking...</div>
+
+    <div class="input-box">
+        <input type="text" id="msg" placeholder="Type your message...">
+        <button onclick="sendMessage()">Send</button>
+        <button class="voice-btn" onclick="voiceInput()">🎤</button>
+    </div>
+</div>
+
+<script>
+function appendMessage(text, sender) {
+    const box = document.getElementById("chat-box");
+    const msg = document.createElement("div");
+    msg.className = sender;
+    msg.innerText = text;
+    box.appendChild(msg);
+    box.scrollTop = box.scrollHeight;
+}
+
+async function sendMessage() {
+    const input = document.getElementById("msg");
+    const message = input.value.trim();
+    if (!message) return;
+
+    appendMessage(message, "user");
+    input.value = "";
+    document.getElementById("loader").style.display = "block";
+
+    try {
+        
+        const res = await fetch(`/chatbot_api/?msg=${encodeURIComponent(message)}`);
+        const data = await res.json();
+        appendMessage(data.reply, "bot");
+    } catch {
+        appendMessage("⚠️ Unable to connect. Please try again.", "bot");
+    }
+    document.getElementById("loader").style.display = "none";
+}
+
+// 🎤 Voice Input
+function voiceInput() {
+    if (!('webkitSpeechRecognition' in window)) {
+        alert("Speech not supported in this browser.");
+        return;
+    }
+    const rec = new webkitSpeechRecognition();
+    rec.lang = "en-IN";
+    rec.start();
+    rec.onresult = function(event) {
+        document.getElementById("msg").value = event.results[0][0].transcript;
+        sendMessage();
+    };
+}
+</script>
+</body>
+</html>
